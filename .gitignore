@@ -1,0 +1,13 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# clasp（ローカル同期を使う場合の認証情報）
+.clasp.json
+.clasprc.json

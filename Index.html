@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>診断結果</title>
+    <style>
+      :root{
+        --bg:#f6f8fb; --card:#ffffff; --ink:#1f2937; --ink-muted:#6b7280;
+        --brand:#2563eb; --brand-2:#0ea5e9;
+        --line:#e5eaf0; --shadow:0 10px 24px rgba(37,99,235,.10); --radius:16px;
+      }
+      *{box-sizing:border-box}
+      body{
+        margin:0;
+        font-family: system-ui, -apple-system, "Noto Sans JP", Segoe UI, Roboto, sans-serif;
+        color:var(--ink); background:var(--bg); line-height:1.8;
+      }
+      .wrap{max-width:880px;margin:28px auto;padding:16px}
+      .hero{
+        background:#fff; border:1px solid var(--line); border-radius:24px;
+        padding:28px; box-shadow:var(--shadow); display:grid; gap:14px;
+      }
+      h1{margin:0; font-size:clamp(22px,4.5vw,34px); line-height:1.25; font-weight:900}
+      .lead{color:var(--ink-muted); font-size:clamp(14px,2.4vw,16px)}
+      .section{
+        margin-top:18px; background:#fff; border:1px solid var(--line);
+        border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);
+      }
+      .result-card{
+        background:var(--card); border:1px solid var(--line);
+        border-radius:var(--radius); padding:22px; box-shadow:var(--shadow);
+      }
+      /* 判定部分の強調帯 */
+      .meta.meta--emph{
+        display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center;
+        padding:14px 18px; margin:6px 0 12px;
+        border-radius:14px;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.85)),
+          linear-gradient(90deg, var(--brand), var(--brand-2));
+        border:1px solid #cfe0f5;
+        box-shadow:0 10px 30px rgba(37,99,235,.16);
+        font-weight:800; letter-spacing:.02em; line-height:1.3;
+      }
+      .meta .label{opacity:.9}
+      .meta .num{
+        font-size:clamp(28px, 6vw, 40px);
+        font-weight:900; line-height:1; padding:0 6px;
+      }
+      .meta .unit{opacity:.9; font-weight:700}
+      .meta .sep{opacity:.5; padding:0 4px}
+      .meta .pill{
+        display:inline-flex; align-items:center; justify-content:center;
+        padding:6px 12px; border-radius:999px;
+        background:#fff; border:1px solid var(--line);
+        box-shadow:0 4px 14px rgba(0,0,0,.05);
+        font-size:clamp(16px, 3.2vw, 18px);
+        font-weight:900; color:var(--brand);
+      }
+      .content{margin-top:10px}
+      .row{display:grid; gap:10px; grid-template-columns:1fr auto; align-items:center}
+      input,button{font-size:16px; padding:12px}
+      input{width:100%; border-radius:10px; border:1px solid var(--line); background:#fff}
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:10px;
+        padding:14px 18px; border-radius:12px; border:1px solid transparent;
+        background:var(--brand); color:#fff; font-weight:800; text-decoration:none;
+        box-shadow:var(--shadow);
+      }
+      .muted{color:var(--ink-muted); font-size:14px}
+      @media (max-width:520px){
+        .wrap{padding:12px}
+        .row{grid-template-columns:1fr}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <? if (DATA.hasData) { ?>
+        <!-- 結果画面 -->
+        <div class="hero">
+          <h1>診断結果</h1>
+          <p class="lead">ご入力のメールアドレスに紐づく結果です。</p>
+
+          <div class="result-card">
+            <!-- 総合スコア／タイプを強調表示 -->
+            <?
+              var __score = (typeof DATA.score !== 'undefined' && DATA.score !== null) ? DATA.score : '';
+              var __type  = (typeof DATA.type  !== 'undefined' && DATA.type  !== null && DATA.type !== '')
+                            ? DATA.type
+                            : ((typeof DATA.grade !== 'undefined' && DATA.grade !== null) ? DATA.grade : '');
+            ?>
+            <? if (__score !== '' || __type !== '') { ?>
+              <p class="meta meta--emph" aria-live="polite">
+                <? if (__score !== '') { ?>
+                  <span class="label">総合スコア：</span>
+                  <span class="num"><?= __score ?></span>
+                  <span class="unit">点</span>
+                <? } ?>
+                <? if (__score !== '' && __type !== '') { ?>
+                  <span class="sep">／</span>
+                <? } ?>
+                <? if (__type !== '') { ?>
+                  <span class="label">タイプ：</span>
+                  <span class="pill"><?= __type ?></span>
+                <? } ?>
+              </p>
+            <? } ?>
+
+            <!-- 本文（シートから渡された内容をそのまま） -->
+            <div class="content"><?!= DATA.html ?></div>
+
+            <!-- CTAは1つだけ -->
+            <? if (DATA.cta) { ?>
+              <div style="margin-top:16px">
+                <a class="btn" href="<?= DATA.cta ?>" target="_blank" rel="noopener">詳しいご案内を見る</a>
+              </div>
+            <? } ?>
+
+            <p class="muted" style="margin-top:10px;">
+              このページのURLを保管すると、いつでも結果を確認できます。
+            </p>
+          </div>
+        </div>
+
+      <? } else { ?>
+        <!-- 入力画面 -->
+        <div class="hero">
+          <h1>診断結果を表示する</h1>
+          <p class="lead">フォーム送信時のメールアドレスを入力してください。</p>
+
+          <? if (DATA.debug && DATA.debug.email) { ?>
+            <p class="muted">
+              入力されたメール：<code><?= DATA.debug.email ?></code><br>
+              <? if (!DATA.debug.found) { ?>
+                一致する回答が見つかりませんでした。送信時のアドレスと相違ないかご確認ください。
+              <? } ?>
+            </p>
+          <? } ?>
+
+          <div class="section">
+            <form id="lookup" method="GET" target="_top" action="<?!= ScriptApp.getService().getUrl() ?>">
+              <div class="row">
+                <input type="email" name="email" placeholder="メールアドレスを入力" required />
+                <button type="submit" class="btn">結果を表示</button>
+              </div>
+            </form>
+            <p class="muted" style="margin-top:10px;">
+              ※ 結果はメールでもお送りしています。迷惑メールもご確認ください。
+            </p>
+          </div>
+        </div>
+      <? } ?>
+    </div>
+  </body>
+</html>
